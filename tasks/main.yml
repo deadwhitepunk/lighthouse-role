@@ -1,0 +1,54 @@
+---
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Install required packages (git, nginx)
+  ansible.builtin.package:
+    name:
+      - git
+      - nginx
+    state: present
+
+- name: Clone lighthouse repository
+  ansible.builtin.git:
+    repo: "{{ lighthouse_repo }}"
+    dest: "{{ lighthouse_dest }}"
+    depth: 1
+    version: master
+  register: git_clone
+
+- name: Set correct permissions for lighthouse directory
+  ansible.builtin.file:
+    path: "{{ lighthouse_dest }}"
+    owner: "{{ nginx_user }}"
+    group: "{{ nginx_user }}"
+    recurse: true
+    state: directory
+
+- name: Create Nginx configuration for lighthouse
+  ansible.builtin.template:
+    src: templates/lighthouse_nginx.conf.j2
+    dest: "/etc/nginx/sites-available/lighthouse"
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Enable lighthouse site
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/lighthouse"
+    dest: "/etc/nginx/sites-enabled/lighthouse"
+    state: link
+  notify: Reload nginx
+
+- name: Remove default nginx site if exists
+  ansible.builtin.file:
+    path: "/etc/nginx/sites-enabled/default"
+    state: absent
+  notify: Reload nginx
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Ensure nginx is running and enabled
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
