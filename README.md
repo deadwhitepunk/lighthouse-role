@@ -7,11 +7,17 @@ Role Variables
 --------------
 
 lighthouse_repo - Repository of lighthouse
+
 lighthouse_dest - Place to unpack lighthouse
+
 nginx_user - User for service nginx
+
 clickhouse_host - Host of clickhouse
+
 clickhouse_port - Port of clickhouse
+
 lighthouse_port - default port for lighthouse service
+
 root_dir - the same as lighthouse_dest
 
 Example Playbook
@@ -32,4 +38,5 @@ Author Information
 ------------------
 
 Zhelonkin Dmitryy
+
 For Education purpose:)
